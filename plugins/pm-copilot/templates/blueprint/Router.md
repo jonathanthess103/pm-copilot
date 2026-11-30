@@ -29,7 +29,7 @@ Confirmed: the date he confirmed the value at creation.
 
 ## Source roadmap
 
-Newest first. The newest row of each type is that source's high-water mark.
+Newest first. The newest row of each type, by its Date and time (not its place in the table), is that source's high-water mark.
 
 | Date and time | Type | Summary | File |
 |---|---|---|---|

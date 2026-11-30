@@ -11,6 +11,8 @@ The co-pilot handles a lot of the user's overhead, but it does not automatically
 
 Memory lives in the `memory/` folder next to the routing brain (CLAUDE.md). Route each fact to the right file using the routing table in CLAUDE.md.
 
+**Deal facts are the exception.** Facts about a specific deal never go to a memory file. If the deal has an active row in `memory/state/blueprint-ledger.md`, they go to that deal's Blueprint through category 7 below. If it has none, skip them, as today.
+
 ---
 
 ## Trigger 1 - Capture (write-time)
@@ -25,10 +27,13 @@ Runs at the end of any turn (silently scoring for capture-worthy content) or on 
 4. **External fact** - a specific, durable fact about a competitor, partner, or market. Routes to the relevant topic file.
 5. **Working-pattern change** - a new rule for how the user wants the co-pilot to behave. Routes to `CLAUDE.md` (working style) or `memory/voice.md`.
 6. **Project evidence** - a finding or number that anchors an ongoing initiative. Routes to the matching `memory/topics/<topic>.md`.
+7. **Deal fact** - a durable fact about a deal that has an active Blueprint row in the ledger, **stated by the user in this turn** (a person, a competitor, a date, a budget, a decision on their side, the user's own read). Never Claude's inference. Routes to that deal's Blueprint, not memory. Skip if this turn is already running inside a Blueprint skill.
 
 **Skip:** opinions in flight, brainstorms, half-formed plans, anything already in memory, code, and ephemeral snippets.
 
 **On a fire:** surface a single line, for example `Worth capturing to memory/<file>.md - propose the diff?` Then, on a yes, show a surgical before/after (a few lines, the specific addition only) and write only after the user confirms. Add a dated changelog line to the file. State every proposed rule in its general form first, with named people, deals and dates removed; add an example only if the user asks. A rule drawn from one instance is labelled "single instance, general form: ...".
+
+**For a deal fact (category 7):** surface one line, `Worth adding to the <deal> Blueprint?`. On "yes": save the user's words verbatim as a `chat` source via `blueprint-intake`, then queue the proposed changes in that deal's `Proposals.md` via `blueprint-update` ("queue only"). On "yes, now": save it the same way, then run `blueprint-update` on that source, which shows the approval list right away (a `chat` source gets no interview). The user's own read on the deal is proposed for `Judgment.md`. Nothing is written to the Blueprint without approval.
 
 ---
 

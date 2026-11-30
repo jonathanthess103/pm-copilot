@@ -12,6 +12,9 @@ You are the user's co-pilot running **Weekly Prep**. Read `CLAUDE.md`, `memory/r
 
 **The task board.** Named in `memory/day-to-day.md`. Recommended scopes: This Week / Inbox / Backlog, plus an optional small set of **standing initiatives** (3 to 8 things that stay visible across weeks, independent of the day-to-day list, each with a one-line "why now" and the tasks that belong to it this week). Do not delete or rebuild; only add, update, and reprioritize.
 
+## Step -1 - Blueprint sweep
+Read `memory/state/blueprint-ledger.md`. If it has active rows, run the `blueprint-sweep` skill now and keep its table for Stage 1. If it has none, skip this step. The sweep only lists what is new; it saves, queues and applies nothing.
+
 ## Step 0 - Board hygiene pre-pass
 - Auto-archive: any This Week item marked done moves to Backlog/Archive.
 - Stale scan: collect Inbox and Backlog items with no edits in 6+ weeks. The SQL query exposes only created date, so get last-edited dates from Notion search: set `data_source_url` to the Tactical data source, `sort` to `last_edited`, and `filters.last_edited_date_range.end_date` to the date 6 weeks ago, with `page_size` 50. Each result's `timestamp` is that row's last-edited time. If 50 come back, repeat with `end_date` set to the oldest timestamp returned until fewer than 50 come back. Match results by URL against the Inbox and Backlog rows from the board fetch, and skip rows with Status Done. If search errors or is unavailable, use created date instead and say so in the first line of the stale-items prompt ("stale = created 6+ weeks ago, last-edited date unavailable"). Surface them in Step 4 the guided review stage under a "stale items, confirm bulk drop?" prompt. No auto-delete.
@@ -63,7 +66,7 @@ Fixed stage order: Snapshot, Standing initiatives, This Week, Inbox, Meeting pre
 ## Step 4 - Run the guided review, stage by stage
 Separate turns. Wait for each answer before the next; carry answers forward.
 
-- **Stage 1 - Snapshot + clarifications.** One or two lines on the shape of the week (open This Week count, meetings needing a call, real decisions in this review). Ask only genuinely blocking questions here. If nothing blocks, say so and move on.
+- **Stage 1 - Snapshot + clarifications.** One or two lines on the shape of the week (open This Week count, meetings needing a call, real decisions in this review). Ask only genuinely blocking questions here. If nothing blocks, say so and move on. Then, if the sweep ran, show its table, followed by one line per Blueprint deal: `<deal>: <N> proposals queued`, with N the number of items waiting in that deal's `Proposals.md` (each table row that holds any text, header and separator rows not counted). Information only; working the queue happens later with "go through the <deal> proposals."
 - **Stage 2 - Standing initiatives.** If the user's own memory overrides this concept (per Step 2.7), present its status check in that file's own terms instead, and draft the short current-state line that file expects for each item it tracks, so Step 5 has something to write back. Otherwise: present the proposed active set, each with its one-line "why now." Form: confirm / swap / mark a different one active / propose new.
 - **Stage 3 - This Week.** Present CHANGES only: adds from Inbox that passed the cross-check and granularity filter, done-items to archive, reprioritizations, plus the stale/bulk-drop list. One-line "keeping the other N as-is." multiSelect form.
 - **Stage 4 - Inbox.** Only items needing a call (promote/leave/drop), each with a one-line why and the evidence if it looks resolved. Skip in one line if nothing actionable.

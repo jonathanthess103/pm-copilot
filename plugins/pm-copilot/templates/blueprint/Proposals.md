@@ -1,47 +1,33 @@
 # Proposals: {{account_name}} / {{opp_short_name}}
 
-Proposed updates waiting for his approval. Items are numbered fresh each time the list is shown. Answered items leave this file: applied ones go to their target, declined ones go to Declined.md. CONFLICT and Judgment.md items always need an explicit answer.
+Proposed updates waiting for his approval. Items are numbered fresh each time the list is shown. Answered items leave this file: applied ones go to their target, declined ones go to Declined.md. One exception: an approved Tactical task that could not be pushed stays in group 5 with "approved, not pushed" at the start of its Fields cell, until the next push takes it. CONFLICT and Judgment.md items always need an explicit answer.
 
-**Queued:** 0
-
-## 1. New sources
-
-| Proposed file | Type | Covers | Origin |
-|---|---|---|---|
-| | | | |
-
-## 2. CONFLICT
+## 1. CONFLICT
 
 | Section | Current | Proposed | Cite | Origin |
 |---|---|---|---|---|
 | | | | | |
 
-## 3. Judgment.md
+## 2. Judgment.md
 
 | Section | Current | Proposed | Cite | Origin |
 |---|---|---|---|---|
 | | | | | |
 
-## 4. Blueprint
+## 3. Blueprint
 
 | Section | Current | Proposed | Cite | Origin |
 |---|---|---|---|---|
 | | | | | |
 
-## 5. Customer Commitments
+## 4. Customer Commitments
 
 | Item | Owner | Due | Cite | Origin |
 |---|---|---|---|---|
 | | | | | |
 
-## 6. Tactical tasks
+## 5. Tactical tasks
 
 | Task | Fields | Cite | Origin |
 |---|---|---|---|
 | | | | |
-
-## 7. SFDC update suggestions
-
-| Field | Suggested value | Why | Cite | Origin |
-|---|---|---|---|---|
-| | | | | |

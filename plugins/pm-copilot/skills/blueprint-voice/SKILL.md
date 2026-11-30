@@ -7,7 +7,7 @@ description: Final check on drafts a deal Blueprint skill produces, run only whe
 
 **Purpose:** clean a draft without changing its facts, citations, numbers, structure or length. Runs automatically; the user does not call it.
 
-**Scope (Template edits 32)**
+**Scope**
 
 | Draft | Check |
 |---|---|
@@ -23,8 +23,8 @@ description: Final check on drafts a deal Blueprint skill produces, run only whe
 |---|---|
 | 1 | Human-facing types: load `memory/voice.md` and check the draft against the Per audience bullet for this audience. Fix wording only; report a structural mismatch (order, layout, salutation) to the calling skill, which owns the draft's structure |
 | 2 | Write the draft to a temp file in the system temp folder and run the lint script below on it (style lint for the human-facing types) |
-| 3 | `blueprint-entry`: put each section's table header and separator rows, copied from the file the rows will be written to (that deal's `Blueprint.md` or `Judgment.md`), above that section's rows, then run the script with `--entry` (citation and label check only; the style lint is skipped). It checks the Cite cell of every row in a table whose header has a Cite column (Mantra, MEDDPICC and Discovery Gaps have none and are not citation-checked), that every bullet line ends in a `[<file> L<n>]` citation, and that every label is a known one |
-| 4 | Any wording hit: rewrite once, keeping facts, citations and numbers, then re-run. Missing citation, unknown label and missing header hits are never rewritten: stop and show them. Still failing: stop and show the draft with `<<< HIT: <reason>` at the end of each failing line |
+| 3 | `blueprint-entry`: put each section's table header and separator rows, copied from the file the rows will be written to (that deal's `Blueprint.md` or `Judgment.md`), above that section's rows, then run the script with `--entry` (citation and label check only; the style lint is skipped). It checks the Cite cell of every row in a table whose header has a Cite column (Mantra, MEDDPICC and Discovery Gaps have none and are not citation-checked), that every bullet line ends in a `[<file> L<n>]` citation, and that no label is a near-miss of `GAP:` or `CONFLICT:` |
+| 4 | Any wording hit: rewrite once, keeping facts, citations and numbers, then re-run. Missing citation, label near-miss and missing header hits are never rewritten: stop and show them. Still failing: stop and show the draft with `<<< HIT: <reason>` at the end of each failing line |
 | 5 | Pass: return the clean draft. Lint output never appears in the deliverable |
 
 **Never:** changes facts, citations or numbers while rewriting; changes quoted words (inside double quotes, straight or curly), which are the speaker's own; writes voice rules.
@@ -68,7 +68,7 @@ for name, pat in (checks.items() if not entry else []):  # entry rows: citation 
 if entry:
     one = r"\[[^\]\s]+\.md L\d+\]"  # also matches ../<prior-opp>/sources/<file>.md paths
     cites = re.compile(rf"^{one}(;\s*{one})*$")
-    labels = re.compile(r"\b[A-Z]+:")
+    labels = re.compile(r"\b(?:gaps?|conflicts?)\s*:", re.I)  # near-misses of the two labels only
     known = {"GAP:", "CONFLICT:"}
     rows = text.splitlines()
     cells = lambda l: [c.strip() for c in l.strip().strip("|").split("|")]
@@ -79,8 +79,8 @@ if entry:
         if not s or s.startswith(("#", "<!--")) or sep(s):
             continue
         for lab in labels.findall(scan.splitlines()[n - 1]):
-            if lab not in known:
-                hits.append(f"L{n} unknown label: {lab}")
+            if lab not in known and not lab.islower():  # all-lowercase "gap:" is ordinary text
+                hits.append(f"L{n} label near-miss: {lab} (use GAP: or CONFLICT:)")
         if s.startswith("|"):
             if n < len(rows) and sep(rows[n]):  # header row: the template decides whether this table cites
                 c = cells(s); header_seen = True
@@ -99,4 +99,4 @@ print("PASS" if not hits else "\n".join(hits))
 sys.exit(1 if hits else 0)
 ```
 
-The script checks capitalised labels (`WORD:`) against `GAP:` and `CONFLICT:`. The other markers, `(inferred)`, `(suggested)`, `(prior opp)` and the Competition basis values `confirmed` / `suspected`, are checked by reading, since parentheses also appear in ordinary text.
+The script flags near-misses of `GAP:` and `CONFLICT:` (`Gap:`, `GAPS:`, `Conflicts:` and the like); all-lowercase `gap:` and other capitalised words before a colon (`CFO:`, `ERP:`) are ordinary text. The other markers, `(inferred)`, `(suggested)`, `(prior opp)` and the Competition basis values `confirmed` / `suspected`, are checked by reading, since parentheses also appear in ordinary text.
