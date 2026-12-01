@@ -11,7 +11,7 @@ description: Final check on drafts a deal Blueprint skill produces, run only whe
 
 | Draft | Check |
 |---|---|
-| Goes out under the user's name: `email`, `slack-win-channel`, `slack-dm`, `doc` | Voice rules and the style lint |
+| Goes out under the user's name: `email`, `slack-win-channel`, `slack-dm`, `doc` | Voice rules, the colleague check and the style lint |
 | `blueprint-entry`: rows going into `Blueprint.md` or `Judgment.md` | Citation and label check only, no style lint |
 | Anything else: `Changelog.md`, `Proposals.md`, `Declined.md`, roadmap rows, source files, chat messages to the user | Not checked. Callers don't send these |
 
@@ -22,18 +22,20 @@ description: Final check on drafts a deal Blueprint skill produces, run only whe
 | # | Step |
 |---|---|
 | 1 | Human-facing types: load `memory/voice.md` and check the draft against the Per audience bullet for this audience. Fix wording only; report a structural mismatch (order, layout, salutation) to the calling skill, which owns the draft's structure |
-| 2 | Write the draft to a temp file in the system temp folder and run the lint script below on it (style lint for the human-facing types) |
-| 3 | `blueprint-entry`: put each section's table header and separator rows, copied from the file the rows will be written to (that deal's `Blueprint.md` or `Judgment.md`), above that section's rows, then run the script with `--entry` (citation and label check only; the style lint is skipped). It checks the Cite cell of every row in a table whose header has a Cite column (Mantra, MEDDPICC and Discovery Gaps have none and are not citation-checked), that every bullet line ends in a `[<file> L<n>]` citation, and that no label is a near-miss of `GAP:` or `CONFLICT:` |
-| 4 | Any wording hit: rewrite once, keeping facts, citations and numbers, then re-run. Missing citation, label near-miss and missing header hits are never rewritten: stop and show them. Still failing: stop and show the draft with `<<< HIT: <reason>` at the end of each failing line |
-| 5 | Pass: return the clean draft. Lint output never appears in the deliverable |
+| 2 | Human-facing types: load `memory/colleagues.md`, plus any `memory/colleagues/<name>.md` it points to for a person the draft names. Check every Zip person named in the draft for name spelling, title and reporting line, and fix a mismatch to the memory value. A Zip person memory does not cover is reported to the calling skill as unverified; the draft itself is not marked. Nothing else from these files goes into the draft |
+| 3 | Write the draft to a temp file in the system temp folder and run the lint script below on it (style lint for the human-facing types) |
+| 4 | `blueprint-entry`: put each section's table header and separator rows, copied from the file the rows will be written to (that deal's `Blueprint.md` or `Judgment.md`), above that section's rows, then run the script with `--entry` (citation and label check only; the style lint is skipped). It checks the Cite cell of every row in a table whose header has a Cite column (Mantra, MEDDPICC and Discovery Gaps have none and are not citation-checked), that every bullet line ends in a `[<file> L<n>]` citation, and that no label is a near-miss of `GAP:` or `CONFLICT:` |
+| 5 | Any wording hit: rewrite once, keeping facts, citations and numbers, then re-run. Missing citation, label near-miss and missing header hits are never rewritten: stop and show them. Still failing: stop and show the draft with `<<< HIT: <reason>` at the end of each failing line |
+| 6 | Pass: return the clean draft. Lint output never appears in the deliverable |
 
-**Never:** changes facts, citations or numbers while rewriting; changes quoted words (inside double quotes, straight or curly), which are the speaker's own; writes voice rules.
+**Never:** changes facts, citations or numbers while rewriting; changes quoted words (inside double quotes, straight or curly), which are the speaker's own; writes voice rules; copies anything from the colleague files into a draft beyond a corrected name, title or reporting line.
 
 **When something can't be reached**
 
 | Situation | Behavior |
 |---|---|
 | `memory/voice.md` missing | Lint still runs; the draft is marked "voice not applied" |
+| `memory/colleagues.md` missing | Step 2 is skipped; the draft is marked "colleagues not checked" |
 | Python not available | Apply the table by reading, and say the check was not run as code |
 
 ## Lint script

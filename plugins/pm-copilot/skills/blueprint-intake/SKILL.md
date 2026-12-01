@@ -23,7 +23,7 @@ description: Bring raw material into a deal Blueprint's sources/ folder - a past
 | `dm` | Not fetched by intake. The morning-brief DM scan proposes a DM-range file (decision 16), or you tell or paste it | One file per date range |
 | `tactical` | Not fetched by intake. `blueprint-tactical` reads the deal's Tactical rows and hands them over | Write-once snapshot, one file per sync, named `YYYY-MM-DD_tactical_<short-name>.md`: one line per row, `[YYYY-MM-DD HH:MM] <task name>: <status>` (Pacific). The roadmap row's Date and time is the sync time, `YYYY-MM-DD HH:MM`. Finding newly Done rows against the previous snapshot is `blueprint-tactical`'s job, not intake's |
 | `sfdc-snapshot` | Snowflake; fields from the SFDC fields table in `memory/day-to-day/blueprints-setup.md`, and none outside it | Dated snapshot, each value written with its field name. With an upper limit, values as of that date from field history where it exists; otherwise current values, labelled "as of pull date" |
-| `doc` | Files in the deal folder; `.gdoc` and `.gslides` through the Drive connector | Original stays where it is (3a) |
+| `doc` | Files in the deal folder that you name, or that Onboard labelled source; `.gdoc`, `.gslides` and `.gsheet` through the Drive connector; a PDF with the Read tool (more than 10 pages needs `pdftoppm`, from poppler) | Original stays where it is (3a) |
 | `research` | Research tools | Firmographics and outside research |
 | `chat` | What you say in any session | Verbatim, session id in the header |
 
@@ -56,7 +56,8 @@ description: Bring raw material into a deal Blueprint's sources/ folder - a past
 | A connector is down | Skip that type, say so, and keep the others; its mark doesn't move |
 | External call, nothing pasted | Ask you to paste it from Gong; Snowflake if you say it can wait |
 | Can't tell external from internal | Ask you once |
-| `.gdoc` with no Drive connector | List it as not read |
+| `.gdoc`, `.gslides` or `.gsheet` with no Drive connector | List it as not read |
+| A PDF over 10 pages with no `pdftoppm` | List it as not read, and say poppler is missing |
 | A file with no readable date | Ask you for the date |
 
 **Ends with:** `Saved: [files]. Left in _staged: [files]. Not reached: [types].`
